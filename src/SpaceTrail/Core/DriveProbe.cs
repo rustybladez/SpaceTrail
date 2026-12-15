@@ -44,7 +44,7 @@ namespace SpaceTrail.Core
         {
             try
             {
-                var opts = new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = true, RecurseSubdirectories = false };
+                var opts = new System.IO.EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = true, RecurseSubdirectories = false };
                 var e = new FileSystemEnumerable<(string name, long len)>(drive,
                     (ref FileSystemEntry en) => (en.FileName.ToString(), en.Length), opts)
                 { ShouldIncludePredicate = (ref FileSystemEntry en) => !en.IsDirectory };
