@@ -79,10 +79,10 @@ namespace SpaceTrail.Core
 
         private static ScanResult ParseExport(string csv, long trackFilesFrom, CancellationToken ct)
         {
-            var result = new ScanResult { Engine = "WizTree" };
+            var result = new ScanResult { Engine = "WizTree", SizeBasis = "On disk" };
             using var r = new StreamReader(csv, Encoding.UTF8, true);
             string? line;
-            int iName = -1, iSize = -1, iMod = -1, iFiles = -1;
+            int iName = -1, iSize = -1, iAlloc = -1, iMod = -1, iFiles = -1;
             long n = 0;
             while ((line = r.ReadLine()) != null)
             {
@@ -93,6 +93,7 @@ namespace SpaceTrail.Core
                     iName = head.FindIndex(h => h.Equals("File Name", StringComparison.OrdinalIgnoreCase));
                     if (iName < 0) continue;
                     iSize = head.FindIndex(h => h.Equals("Size", StringComparison.OrdinalIgnoreCase));
+                    iAlloc = head.FindIndex(h => h.Equals("Allocated", StringComparison.OrdinalIgnoreCase));
                     iMod = head.FindIndex(h => h.Equals("Modified", StringComparison.OrdinalIgnoreCase));
                     iFiles = head.FindIndex(h => h.Equals("Files", StringComparison.OrdinalIgnoreCase));
                     continue;
@@ -103,6 +104,11 @@ namespace SpaceTrail.Core
                 if (f.Count <= Math.Max(iName, iSize)) continue;
                 string name = f[iName];
                 if (!long.TryParse(f[iSize], NumberStyles.Integer, CultureInfo.InvariantCulture, out long size)) continue;
+                // Prefer "Allocated" (space actually used on disk). "Size" is the logical size, which runs
+                // higher than real usage for compressed files and would make the totals exceed used space.
+                if (iAlloc >= 0 && iAlloc < f.Count &&
+                    long.TryParse(f[iAlloc], NumberStyles.Integer, CultureInfo.InvariantCulture, out long alloc))
+                    size = alloc;
 
                 if (name.EndsWith("\\"))
                 {

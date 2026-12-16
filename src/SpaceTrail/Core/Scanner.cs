@@ -13,6 +13,8 @@ namespace SpaceTrail.Core
         public long TotalBytes { get; set; }
         public long FileCount { get; set; }
         public string Engine { get; set; } = "Built-in";
+        /// <summary>"On disk" (allocated) or "Logical" (file length). Snapshots with different bases can't be compared fairly.</summary>
+        public string SizeBasis { get; set; } = "Logical";
     }
 
     public sealed class ScanProgress

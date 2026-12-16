@@ -305,6 +305,8 @@ namespace SpaceTrail
         {
             _diff = d;
             CompareSub.Text = $"From {Format.When(d.From.TimeUtc)} ({d.From.Reason.ToLowerInvariant()}) to {Format.When(d.To.TimeUtc)} ({d.To.Reason.ToLowerInvariant()}). Hover a row for tips.";
+            if (d.From.SizeBasis != d.To.SizeBasis)
+                CompareSub.Text += $" Heads up: these snapshots measured sizes differently ({d.From.SizeBasis.ToLowerInvariant()} vs {d.To.SizeBasis.ToLowerInvariant()}), so folder changes may be off. Compare snapshots taken with the same version.";
             CompareCards.Visibility = Visibility.Visible;
             CompareToolbar.Visibility = Visibility.Visible;
             CompareBody.Visibility = Visibility.Visible;
@@ -447,8 +449,10 @@ namespace SpaceTrail
             InvRecycle.Text = Format.Bytes(inv.RecycleBin);
 
             var last = SnapshotStore.LoadIndex().LastOrDefault();
-            InvUnacc.Text = last != null ? Format.Bytes(last.Unaccounted) : "...";
-            InvUnaccSub.Text = last != null
+            InvUnacc.Text = last == null ? "..." : last.Unaccounted.HasValue ? Format.Bytes(last.Unaccounted.Value) : "can't tell";
+            InvUnaccSub.Text = last != null && !last.Unaccounted.HasValue
+                ? "The last scan used logical file sizes, which add up to more than the drive really uses. Scans with WizTree measure on-disk sizes and fix this."
+                : last != null
                 ? $"Used space the last scan ({Format.Ago(last.TimeUtc)}) couldn't see: file system metadata, reserved storage and locked folders."
                 : "Appears after the first snapshot.";
             InvUpdated.Text = "  Updated " + DateTime.Now.ToString("HH:mm:ss");

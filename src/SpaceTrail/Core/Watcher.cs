@@ -139,6 +139,7 @@ namespace SpaceTrail.Core
                         TimeUtc = DateTime.UtcNow,
                         Reason = reason,
                         Engine = scan.Engine,
+                        SizeBasis = scan.SizeBasis,
                         Drive = settings.Drive,
                         Total = total,
                         Free = free,

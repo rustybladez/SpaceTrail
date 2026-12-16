@@ -12,7 +12,7 @@
     <AssemblyName>SpaceTrail</AssemblyName>
     <ApplicationIcon>Assets\spacetrail.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Product>SpaceTrail</Product>
     <Description>Tracks what is eating your C: drive over time.</Description>
     <Copyright>MIT License</Copyright>

@@ -25,6 +25,7 @@ namespace SpaceTrail.Core
         public const string CatYours = "Your files";
         public const string CatInvisible = "Hidden system file";
         public const string CatOther = "Other";
+        public const string CatOem = "PC maker software";
 
         private sealed record Rule(string Pattern, Regex Regex, Culprit Culprit);
 
@@ -35,6 +36,9 @@ namespace SpaceTrail.Core
             (@"C:\hiberfil.sys", "Hibernation file", CatInvisible, "Its size is set by Windows (see 'powercfg /h'). Turning hibernation off removes it but also disables Fast Startup."),
             (@"C:\swapfile.sys", "Swap file (Store apps)", CatInvisible, "Managed by Windows together with the page file."),
             (@"C:\$Recycle.Bin", "Recycle Bin", CatYours, "Deleted files still take space until you empty the Recycle Bin."),
+            (@"C:\$Extend", "NTFS file system data", CatInvisible, "Hidden file system metadata. Never delete anything here."),
+            (@"C:\$Extend\$Deleted", "Files deleted while still in use", CatInvisible, "NTFS parks files here when they're deleted while a program still has them open. The space comes back once they're closed."),
+            (@"C:\$Extend\$UsnJrnl", "NTFS change journal", CatInvisible, "Windows' log of file changes. Managed by NTFS."),
             (@"C:\System Volume Information", "Restore points and system data", CatInvisible, "Check the Invisible Space page for restore point usage."),
             (@"C:\Windows.old", "Previous Windows installation", CatUpdate, "Left behind after a feature update. Remove it from Settings > System > Storage > Temporary files."),
             (@"C:\$WINDOWS.~BT", "Windows upgrade staging files", CatUpdate, "Created while Windows prepares a feature update."),
@@ -68,6 +72,13 @@ namespace SpaceTrail.Core
             (@"C:\ProgramData\Microsoft\Search", "Windows Search index", CatSystem, "Grows with the number of files being indexed."),
             (@"C:\ProgramData\Package Cache", "Installer package cache", CatApps, "Kept by Visual C++ runtimes, Visual Studio and others for repairs."),
             (@"C:\ProgramData\NVIDIA Corporation", "NVIDIA data", CatApps, ""),
+            (@"C:\ProgramData\ASUS\ASUS System Control Interface", "ASUS System Control Interface logs", CatOem, "Diagnostic logs from ASUS's background service (MyASUS). ASUS zips them daily."),
+            (@"C:\ProgramData\ASUS", "ASUS software data", CatOem, "Data from MyASUS, Armoury Crate and other ASUS apps."),
+            (@"C:\ProgramData\Dell", "Dell software data", CatOem, "Data from SupportAssist and other Dell apps."),
+            (@"C:\ProgramData\HP", "HP software data", CatOem, ""),
+            (@"C:\ProgramData\Lenovo", "Lenovo software data", CatOem, ""),
+            (@"C:\ProgramData\Acer", "Acer software data", CatOem, ""),
+            (@"C:\ProgramData\MSI", "MSI software data", CatOem, ""),
             (@"C:\ProgramData\Microsoft\Windows\Containers", "Windows Sandbox / containers", CatSystem, ""),
             (@"C:\ProgramData", "App data for all users", CatApps, ""),
 

@@ -16,6 +16,7 @@ namespace SpaceTrail.Core
         public DateTime TimeUtc { get; set; }
         public string Reason { get; set; } = "";   // Baseline, Daily, Tripwire, Manual
         public string Engine { get; set; } = "";   // Built-in or WizTree
+        public string SizeBasis { get; set; } = "Logical";
         public string Drive { get; set; } = @"C:\";
         public long Total { get; set; }
         public long Free { get; set; }
@@ -32,7 +33,16 @@ namespace SpaceTrail.Core
 
         /// <summary>Used space the scan couldn't see: file system metadata, reserved storage,
         /// locked folders, and anything else outside normal files.</summary>
-        public long Unaccounted => Math.Max(0, Used - Scanned - (ShadowUsed ?? 0));
+        /// <remarks>Null when the scan counted more than the drive uses (logical sizes of compressed or
+        /// hard-linked files), because then the difference means nothing.</remarks>
+        public long? Unaccounted
+        {
+            get
+            {
+                long gap = Used - Scanned - (ShadowUsed ?? 0);
+                return gap >= 0 ? gap : null;
+            }
+        }
 
         public string DataFile => Path.Combine(AppPaths.SnapshotsDir, Id + ".gz");
 
