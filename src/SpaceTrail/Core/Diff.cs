@@ -159,7 +159,7 @@ namespace SpaceTrail.Core
                 foreach (var f in files)
                 {
                     long fd = f.Delta * sign;
-                    if (fd < min || fd > own) continue;
+                    if (fd < min) continue;
                     var c = Culprits.Match(f.Path);
                     output.Add(new Hotspot
                     {

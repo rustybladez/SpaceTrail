@@ -28,6 +28,8 @@ namespace SpaceTrail.Core
         private int _ticking;
         private int _scanning;
         private long _highWaterFree = -1;
+        private long _lastFree = -1;
+        private DateTime? _armedSinceUtc;
         private CancellationTokenSource? _cts;
 
         public Watcher(AppSettings settings)
@@ -72,12 +74,26 @@ namespace SpaceTrail.Core
                 if (_highWaterFree < 0 || free > _highWaterFree) _highWaterFree = free;
                 long drop = _highWaterFree - free;
 
+                long prev = _lastFree;
+                _lastFree = free;
+
                 if (drop >= Settings.TripwireMB * 1024L * 1024L)
                 {
-                    ActivityLog.Add("Tripwire", $"Free space dropped by {Format.Bytes(drop)}. Taking a snapshot.");
-                    _ = TakeSnapshotAsync("Tripwire", drop);
+                    // Wait for the dust to settle: a file that is still being written (a download, an
+                    // installer unpacking) doesn't show its full size to a scan yet. Fire once free space
+                    // stops falling, or after 30 minutes if it never does.
+                    _armedSinceUtc ??= DateTime.UtcNow;
+                    bool settled = prev >= 0 && prev - free < 50L * 1024 * 1024;
+                    bool waitedLongEnough = DateTime.UtcNow - _armedSinceUtc.Value >= TimeSpan.FromMinutes(30);
+                    if (settled || waitedLongEnough)
+                    {
+                        ActivityLog.Add("Tripwire", $"Free space dropped by {Format.Bytes(drop)}. Taking a snapshot.");
+                        _armedSinceUtc = null;
+                        _ = TakeSnapshotAsync("Tripwire", drop);
+                    }
                     return;
                 }
+                _armedSinceUtc = null;
 
                 if (Settings.DailySnapshot)
                 {
